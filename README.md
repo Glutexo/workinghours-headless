@@ -63,3 +63,7 @@ For your own data, follow the [step-by-step correction](docs/walkthrough.md). Fo
 - [Contributing](CONTRIBUTING.md) — build, test and report a problem using synthetic data only.
 
 The CLI is the supported interface. `WorkingHoursKit` is an internal SwiftPM target, not a stable library API. This project is not affiliated with WorkingHours.
+
+## License
+
+[MIT](LICENSE) © 2026 Glutexo.
