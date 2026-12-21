@@ -100,11 +100,7 @@ extension Tool {
         if before[key] != .str(text) { fields[key] = .str(text) }
       }
       try require(!fields.isEmpty, "Specify an actual change")
-      let start = try before.int("Start")
-      let end = try before.int("End")
-      try require(
-        start > 0 && end > start && before["Duration"] == .int(end - start),
-        "Unsupported timer span")
+      _ = try CompletedUnit(before.merging(fields) { _, value in value })
       let op: Row = [
         "before": .object(before), "tags_before": info["tags_before"]!, "set": .object(fields),
       ]

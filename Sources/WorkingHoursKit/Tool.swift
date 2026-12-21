@@ -72,9 +72,9 @@ struct Tool {
           "SELECT * FROM WorkUnits ORDER BY Start DESC, WorkUnitId DESC LIMIT ?", [.int(last)]))
     }
     if catalog {
-      result["projects"] = .rows(
-        try db.query("SELECT ProjectId,Name FROM Projects ORDER BY ProjectId"))
-      result["tags"] = .rows(try db.query("SELECT TagId,Value FROM Tags ORDER BY TagId"))
+      let catalog = try Catalog(state)
+      result["projects"] = .rows(catalog.projects.map(\.summary))
+      result["tags"] = .rows(catalog.tags.map(\.summary))
     }
     try require(try paths.regular(file) == initial, "Snapshot changed during read")
     return result

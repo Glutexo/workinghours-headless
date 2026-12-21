@@ -19,9 +19,10 @@ extension Tool {
     let db = try DB(tmp, writing: true)
     defer { db.close() }
     let (expected, changes) = try db.transaction {
-      let result = try plan.execute(on: db, before: db.snapshot())
-      try require(try db.snapshot() == result.0, "Unexpected trial changes")
-      return result
+      let result = try plan.project(db.snapshot())
+      try db.perform(result)
+      try require(try db.snapshot() == result.expected, "Unexpected trial changes")
+      return (result.expected, result.receipt)
     }
     db.close()
     try require(try paths.read(tmp) == expected, "Trial readback failed")
@@ -64,8 +65,11 @@ extension Tool {
     defer { db.close() }
     try db.transaction {
       try require(try db.snapshot() == original, "Live database differs from backup")
-      let (model, result) = try plan.execute(on: db, before: original)
-      try require(model == expected && result == changes, "Transaction differs from preview")
+      let proposal = try plan.project(original)
+      try require(
+        proposal.expected == expected && proposal.receipt == changes,
+        "Transaction differs from preview")
+      try db.perform(proposal)
       try require(try db.snapshot() == expected, "Unintended database changes")
       _ = try verifiedBytes(source, plan)
       try check(live, true)

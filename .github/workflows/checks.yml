@@ -12,4 +12,5 @@ jobs:
           persist-credentials: false
       - run: swift --version
       - run: swift test
-      - run: make release
+      - run: swift test -c release
+      - run: make demo
