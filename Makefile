@@ -1,8 +1,9 @@
-PYTHON ?= python3
-.PHONY: check lint test
-check: lint test
+.PHONY: check lint test release
+check: lint test release
 lint:
-	ruff check src tests
-	ruff format --check src tests
+	swift format lint --strict --recursive Package.swift Sources Tests
 test:
-	$(PYTHON) -W error -m unittest discover -s tests -v
+	swift test
+release:
+	swift build -c release
+	"$$(swift build -c release --show-bin-path)/whctl" --help

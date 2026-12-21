@@ -1,19 +1,20 @@
 # WorkingHours Headless
 
-`whctl` reads snapshots and edits **completed** WorkingHours timers on macOS without opening the app. It is an independent SQLite tool, not a synchronization client. There is no network code and there are no runtime dependencies beyond Python 3.11+, SQLite and the system `ps` and `lsof` utilities.
+`whctl` reads snapshots and edits **completed** WorkingHours timers on macOS without opening the app. It is an independent SQLite tool, not a synchronization client. It is a native Swift executable using the system SQLite library, CryptoKit, `ps` and `lsof`. No external packages or network access are required.
 
 **Default to a preview.** Only `apply` writes to the app database. It requires the retained backup, the reviewed plan, a matching preview and an explicit approval digest. Neither native reload nor cloud propagation is guaranteed.
 
 ## Install
 
-From this checkout, on the Mac that owns the database:
+On macOS 13 or later with a Swift 6 toolchain and the macOS SDK, build from this checkout:
 
 ```sh
-python3.11 -m venv .venv
-. .venv/bin/activate
-python -m pip install .
+swift build -c release
+export PATH="$(swift build -c release --show-bin-path):$PATH"
 whctl --help
 ```
+
+The executable is self-contained apart from macOS system libraries and utilities. The PATH change only affects the current shell.
 
 ## First edit
 
@@ -52,8 +53,10 @@ whctl apply "$work/before.db" --plan "$work/edit.json" \
 ## Development
 
 ```sh
-python -m pip install -e . -r requirements-dev.txt
-make check PYTHON=python
+swift test
+make check  # format lint, tests and release build
 ```
 
-Tests create small synthetic SQLite stores in temporary directories. The schema is pinned, but no real data, plans, credentials or application installation are required. Linux CI simulates the macOS location in a temporary home; it tests real SQLite transactions, not the native app or its cloud service. The command-line interface is the supported interface; internal modules are not a stable API.
+The `whctl` executable delegates to `WorkingHoursKit`. `Commands` parses arguments, `Tool` reads snapshots, `Plan` validates operations and models changes, and `Transactions` coordinates trial and live writes. `Paths` and `Database` enforce filesystem and SQLite invariants. `Value` handles strict JSON input and canonical plan serialization without floating-point tick conversion.
+
+Tests create synthetic SQLite stores in temporary directories. The schema is pinned, but no real data, credentials or application installation are required. The macOS workflow tests real SQLite transactions on those fixtures, not native app reload or cloud sync. The command-line interface is the supported interface; internal modules are not a stable API.
